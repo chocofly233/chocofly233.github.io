@@ -23,7 +23,7 @@ export const education = [
   },
   {
     logo: '/images/education/tianjin.webp',
-    zh: { school: '天津大学', program: '软件工程 · MS', period: '2026–至今' },
-    en: { school: 'Tianjin University', program: 'Software Engineering · MS', period: '2026–Present' }
+    zh: { school: '天津大学', program: '软件工程 · 硕士', period: '2026–至今' },
+    en: { school: 'Tianjin University', program: 'Software Engineering · Master’s', period: '2026–Present' }
   }
 ]
