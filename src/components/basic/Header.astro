@@ -1,189 +1,105 @@
 ---
-import config from '@/site-config'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
 import { Icon } from '@/components/user'
 import LanguageSwitch from '@/components/user/LanguageSwitch.astro'
-import { getRelativeLocaleUrl } from 'astro:i18n'
-import { getBlogCollection, getUniqueCategories } from '@/server'
+import { profile } from '../../profile'
+import config from '@/site-config'
 
-// Get all categories for the dropdown menu
-const allCollections = await getBlogCollection()
-const allCategories = getUniqueCategories(allCollections)
-
-// Define category display names and filter allowed categories
-const englishLabels: Record<string, string> = { 首页: 'Home', 博客: 'Blog', 文章归档: 'Archives', 标签: 'Tags' }
-const categoryMap: Record<string, string> = {
-  'tech': 'Technical',
-  'daily': 'Daily Life',
-  'research': 'Research',
-  'journal': 'Month Journal'
-}
-
-// Define custom order (Research first)
-const categoryOrder = ['research', 'tech', 'daily', 'journal']
-
-// Filter and map categories with custom order
-const categories = categoryOrder
-  .filter(cat => allCategories.includes(cat))
-  .map(cat => ({ slug: cat, name: categoryMap[cat] }))
-
-// 处理 trailingSlash: 'never' 配置的辅助函数
-function getLocalizedUrl(locale: string | undefined, path: string) {
-  let url = getRelativeLocaleUrl(locale || 'zh', path)
-  // 移除尾部斜杠（除了根路径 /）
-  if (url !== '/' && url.endsWith('/')) {
-    url = url.slice(0, -1)
-  }
-  return url
-}
+const locale = Astro.currentLocale ?? 'en'
+const isEnglish = locale === 'en'
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
-const isEnglish = Astro.currentLocale === 'en'
+const localized = (path: string) => getRelativeLocaleUrl(locale, path).replace(/\/$/, '') || '/'
+
+const englishLabels: Record<string, string> = {
+  首页: 'Home', 博客: 'Blog', 日常: 'Life'
+}
+const blogUtilityPath = /^\/(?:zh\/)?(?:archives|tags)(?:\/|$)/.test(currentPath)
+const searchUrl = localized('/search')
+const searchLabel = isEnglish ? 'Search' : '搜索'
+const menuLabel = isEnglish ? 'Menu' : '菜单'
+const themeLabel = isEnglish ? 'Change color theme' : '切换显示主题'
 ---
 
-<header-component
-  class='group sticky top-4 z-30 mb-8 sm:mb-10 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl [&.not-top]:border-border [&.not-top]:bg-background/80 [&.not-top]:px-1.5 [&.not-top]:backdrop-blur-md dark:[&.not-top]:bg-muted/60'
->
-  <!-- <div
-      class='absolute -left-4 -top-8 -z-10 box-content hidden h-20 w-[calc(100%+2rem)] !duration-0 max-sm:group-[.expanded]:block max-sm:group-[.expanded.not-top]:hidden max-sm:group-[.expanded]:bg-white dark:max-sm:group-[.expanded]:bg-muted'
-    >
-    </div> -->
-  <a
-    class='z-30 text-xl font-semibold group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3'
-    style='transition:margin-inline 0.3s'
-    href={getLocalizedUrl(Astro.currentLocale, '/')}
-    aria-label={isEnglish ? 'Return home' : '返回首页'}>{config.title}</a
-  >
+<header class='site-header' data-pagefind-ignore>
+  <header-component class='header-row'>
+    <a class='brand' href={localized('/')}>
+      <span class='brand-mark' aria-hidden='true'>CF</span>
+      <span>{profile.githubUsername}</span>
+    </a>
 
-  <div class='flex items-center gap-x-2'>
-    {/* Menu links */}
-    <nav
-      id='headerExpandConetent'
-      aria-label={isEnglish ? 'Main navigation' : '主导航'}
-      class='end-0 start-0 top-12 grid border border-transparent max-md:hidden max-md:absolute max-md:rounded-xl max-md:border-border max-md:bg-card max-md:px-4 max-md:py-2 max-md:group-[.expanded]:grid md:grid-rows-1'
-    >
-      <div class='flex flex-col items-center justify-center md:flex-row'>
-        {
-          (config.header?.menu || []).map((item: any) => {
-            const isBlogMenu = item.link === '/blog/research' || item.title === 'Blog'
-            const url = getLocalizedUrl(Astro.currentLocale, item.link)
-            const current = currentPath === url || (item.link === '/blog' && currentPath.startsWith(`${url}/`))
-              ? 'page'
-              : undefined
-            if (isBlogMenu && categories.length > 0) {
-              return (
-                <div class='menu-item-with-dropdown relative w-full md:w-fit' style='position: relative;'>
-                  <a
-                    href={url}
-                    class='blog-menu-link flex w-full flex-none items-center justify-end py-2 font-medium transition-none hover:text-primary md:px-3 md:justify-center'
-                    aria-current={current}
-                  >
-                    {Astro.currentLocale === 'en' ? englishLabels[item.title] ?? item.title : item.title}
-                    <Icon name='chevron-down' class='chevron-icon ml-1 size-4 transition-transform' />
-                  </a>
-                  {/* Dropdown menu */}
-                  <div class='dropdown-menu absolute right-0 top-full mt-0 w-48 rounded-xl border border-border bg-background/80 shadow-lg backdrop-blur-md dark:bg-muted/80 md:left-0 md:right-auto' style='z-index: 9999;'>
-                    <div class='py-1'>
-                      {categories.map((category) => (
-                        <a
-                          href={getLocalizedUrl(Astro.currentLocale, `/blog/${category.slug}`)}
-                          class='category-link block px-4 py-2 text-sm transition-colors hover:bg-background/60 hover:text-primary dark:hover:bg-muted/60'
-                        >
-                          {category.name}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )
-            }
-            
-            return (
-              <a
-                href={url}
-                class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary md:w-fit md:px-3'
-                aria-current={current}
-              >
-                {Astro.currentLocale === 'en' ? englishLabels[item.title] ?? item.title : item.title}
-              </a>
-            )
-          })
-        }
-        <div class='flex w-full grow flex-row justify-end gap-x-3 md:w-fit md:gap-x-5'>
-          <a class='px-1 py-2 transition-none md:px-2' href={getLocalizedUrl(Astro.currentLocale, '/search')} title={isEnglish ? 'Search' : '搜索'}>
-            <span class='sr-only'>{isEnglish ? 'Search' : '搜索'}</span>
-            <Icon name='search' class='size-5' />
-          </a>
-        </div>
-      </div>
+    <nav id='site-navigation' aria-label={isEnglish ? 'Main navigation' : '主导航'}>
+      {(config.header?.menu ?? []).map((item) => {
+        const href = localized(item.link)
+        const isSection = (item.link !== '/' && currentPath.startsWith(`${href}/`)) || (item.link === '/blog' && blogUtilityPath)
+        const current = currentPath === href ? 'page' : isSection ? 'location' : undefined
+        const label = isEnglish ? englishLabels[item.title] ?? item.title : item.title
+
+        return (
+          <a class='nav-link' href={href} aria-current={current}>{label}</a>
+        )
+      })}
     </nav>
 
-    <!-- buttons -->
-    <div class='z-30 flex gap-x-4 group-[.not-top]:gap-x-2' style='transition:gap 0.3s'>
-      <LanguageSwitch />
-      <button
-        id='toggleDarkMode'
-        class='group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border md:group-[.not-top]:rounded-xl'
+    <div class='header-actions'>
+      <a
+        class='header-control'
+        href={searchUrl}
+        aria-label={searchLabel}
+        aria-current={currentPath === searchUrl ? 'page' : undefined}
+        title={searchLabel}
       >
-        <span class='sr-only'>Dark Theme</span>
-        <Icon class='system size-5 group-hover/dark:text-primary' name='computer' />
-        <Icon class='light hidden size-5 group-hover/dark:text-primary' name='sun' />
-        <Icon class='dark hidden size-5 group-hover/dark:text-primary' name='moon' />
+        <Icon name='search' size='0.78rem' />
+      </a>
+      <LanguageSwitch />
+      <button id='toggleDarkMode' class='header-control' type='button' aria-label={themeLabel} title={themeLabel}>
+        <span class='system-icon'><Icon name='computer' size='0.76rem' /></span>
+        <span class='light-icon'><Icon name='sun' size='0.81rem' /></span>
+        <span class='dark-icon'><Icon name='moon' size='0.78rem' /></span>
       </button>
       <button
         id='toggleMenu'
-        aria-controls='headerExpandConetent'
+        class='header-control menu-toggle'
+        type='button'
+        aria-label={menuLabel}
+        aria-controls='site-navigation'
         aria-expanded='false'
-        class='rounded-md border p-1.5 transition-colors hover:bg-border md:hidden md:group-[.not-top]:rounded-xl'
       >
-        <span class='sr-only'>{isEnglish ? 'Menu' : '菜单'}</span>
-        <Icon class='size-5' name='menu' />
+        <Icon name='menu' size='0.78rem' />
       </button>
     </div>
-  </div>
-</header-component>
+  </header-component>
+</header>
 
-{/* Use inline to load icon quicker firstly */}
 <script is:inline>
-  const toggleDarkModeElement = document.getElementById('toggleDarkMode')
-  if (toggleDarkModeElement) {
-    toggleDarkModeElement.dataset.theme = localStorage.getItem('theme') || 'system'
-  }
+  const themeControl = document.getElementById('toggleDarkMode')
+  if (themeControl) themeControl.dataset.theme = localStorage.getItem('theme') || 'system'
 </script>
+
 <script>
-  import { setTheme, showToast } from '@/utils'
+  import { setTheme } from '@/utils'
 
   class Header extends HTMLElement {
-    constructor() {
-      super()
-    }
-
     connectedCallback() {
-      // Header
-      let preScrollY = window.scrollY
-      this.classList.toggle('not-top', preScrollY > 20)
-      window.addEventListener('scroll', () => {
-        this.classList.toggle('not-top', window.scrollY > 20)
-        this.dataset.show = (window.scrollY < 600 || window.scrollY < preScrollY).toString()
-        preScrollY = window.scrollY
+      const themeButton = this.querySelector<HTMLButtonElement>('#toggleDarkMode')
+      const menuButton = this.querySelector<HTMLButtonElement>('#toggleMenu')
+
+      themeButton?.addEventListener('click', () => {
+        themeButton.dataset.theme = setTheme(undefined, true)
       })
 
-      // Dark Mode
-      const darkModeBtn = this.querySelector('#toggleDarkMode') as HTMLElement
-      darkModeBtn.addEventListener('click', () => {
-        // Old way: dispatch event
-        // const toggleDarkModeEvent = new CustomEvent('theme-change', {
-        //   detail: { theme: localStorage.getItem('theme') === 'light' ? 'dark' : 'light' }
-        // })
-        // document.dispatchEvent(toggleDarkModeEvent)
-        const newTheme = setTheme(undefined, true)
-        darkModeBtn.dataset.theme = newTheme
-        showToast({ message: `Set theme to ${newTheme}` })
-      })
-
-      // Menu
-      const menuButton = this.querySelector('#toggleMenu')
       menuButton?.addEventListener('click', () => {
-        const expanded = this.classList.toggle('expanded')
+        const expanded = this.toggleAttribute('data-expanded')
         menuButton.setAttribute('aria-expanded', String(expanded))
+        if (expanded) this.querySelector<HTMLAnchorElement>('#site-navigation a')?.focus()
+      })
+
+      this.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !this.hasAttribute('data-expanded')) return
+
+        this.removeAttribute('data-expanded')
+        menuButton?.setAttribute('aria-expanded', 'false')
+        menuButton?.focus()
       })
     }
   }
@@ -192,151 +108,122 @@ const isEnglish = Astro.currentLocale === 'en'
 </script>
 
 <style>
-  nav a[aria-current='page'] {
-    color: hsl(var(--primary));
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin-bottom: clamp(1.875rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--journal-line);
+    background: hsl(var(--background));
   }
 
-  header-component {
-    transition:
-      padding 0.3s,
-      transform 0.3s,
-      margin-inline 0.3s,
-      border 0.15s,
-      background-color 0.15s,
-      backdrop-filter 0.15s;
-
-    &.not-top {
-      box-shadow:
-        rgb(255, 255, 255) 0px 0px 0px 0px,
-        rgba(24, 24, 27, 0.08) 0px 0px 0px 1px,
-        rgba(39, 39, 42, 0.08) 0px 10px 15px -3px,
-        rgba(39, 39, 42, 0.08) 0px 4px 6px -4px;
-    }
-    &[data-show='false']:not(.expanded) {
-      transform: translateY(-5rem);
-    }
+  .header-row, .brand, nav, .nav-link, .header-actions {
+    display: flex;
+    align-items: center;
   }
 
-  @media (min-width: 800px) {
-    header-component.not-top {
-      margin-inline: 8%;
-    }
-  }
- 
-
-  /* dark light mode toggle */
-  #toggleDarkMode {
-    &[data-theme='dark'] {
-      & .system {
-        display: none;
-      }
-      & .dark {
-        display: block;
-      }
-    }
-    &[data-theme='light'] {
-      & .system {
-        display: none;
-      }
-      .light {
-        display: block;
-      }
-    }
+  .header-row {
+    position: relative;
+    width: var(--site-frame-width);
+    min-height: 4.25rem;
+    margin-inline: auto;
+    gap: clamp(0.65rem, 2vw, 1.5rem);
   }
 
-  /* Dropdown menu styles */
-  .menu-item-with-dropdown {
-    position: relative !important;
-  }
-  
-  /* Add padding to the bottom of the menu item to create a hover bridge */
-  .menu-item-with-dropdown::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 0.5rem;
-    background: transparent;
-  }
-  
-  .dropdown-menu {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out, visibility 0.2s;
-    pointer-events: none;
-    max-height: 400px;
-    overflow-y: auto;
-  }
-  
-  .menu-item-with-dropdown:hover .dropdown-menu {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: translateY(0) !important;
-    pointer-events: auto !important;
-  }
-  
-  .menu-item-with-dropdown:hover .chevron-icon {
-    transform: rotate(180deg);
+  .brand {
+    flex: 0 0 auto;
+    gap: 0.58rem;
+    margin-right: auto;
+    color: hsl(var(--foreground));
+    font-family: var(--site-sans, sans-serif);
+    font-size: 1.025rem;
+    font-weight: 750;
+    letter-spacing: -0.026em;
+    white-space: nowrap;
   }
 
-  /* Mobile dropdown adjustments */
-  @media (max-width: 768px) {
-    .menu-item-with-dropdown {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
+  .brand:hover { color: var(--journal-accent); }
 
-    .menu-item-with-dropdown > a {
-      width: 100%;
-    }
-    
-    .dropdown-menu {
-      position: static !important;
-      margin-top: 0 !important;
-      width: 100% !important;
-      left: auto !important;
-      right: auto !important;
-      border: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      padding-left: 0;
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: translateY(0) !important;
-      pointer-events: none;
-    }
+  .brand-mark {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 0.45rem;
+    background: var(--journal-accent);
+    color: hsl(var(--primary-foreground));
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
 
-    .expanded .dropdown-menu {
-      pointer-events: auto;
-    }
+  nav { gap: 0.2rem; }
 
-    .dropdown-menu .py-1 {
-      padding-top: 0;
-      padding-bottom: 0.5rem;
-    }
+  .nav-link {
+    min-height: 2.4rem;
+    padding-inline: 0.72rem;
+    border-radius: 0.45rem;
+    color: var(--journal-muted);
+    font-size: 0.88rem;
+    font-weight: 620;
+    white-space: nowrap;
+  }
 
-    .dropdown-menu .category-link {
-      padding: 0.5rem 0 0.5rem 2rem !important;
-      font-size: 0.875rem;
-      text-align: right !important;
-      opacity: 0.85;
-      display: block !important;
-      width: 100% !important;
-    }
+  .nav-link:hover,
+  .nav-link[aria-current],
+  .header-actions :global(.header-control:hover),
+  .header-actions :global(.header-control[aria-current]) {
+    background: hsl(var(--accent));
+    color: var(--journal-accent);
+  }
 
-    .dropdown-menu .category-link:hover {
-      opacity: 1;
-      background: transparent !important;
-    }
+  .header-actions {
+    flex: 0 0 auto;
+    gap: 0.15rem;
+    padding-inline-start: 0.55rem;
+    border-inline-start: 1px solid var(--journal-line);
+  }
 
-    .menu-item-with-dropdown .chevron-icon {
+  .header-actions :global(.header-control) {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.45rem;
+    color: var(--journal-muted);
+  }
+
+  #toggleDarkMode span { display: inline-flex; }
+
+  .header-actions .menu-toggle,
+  #toggleDarkMode .light-icon,
+  #toggleDarkMode .dark-icon,
+  #toggleDarkMode:is([data-theme='light'], [data-theme='dark']) .system-icon { display: none; }
+
+  #toggleDarkMode[data-theme='light'] .light-icon,
+  #toggleDarkMode[data-theme='dark'] .dark-icon { display: inline-flex; }
+
+  @media (max-width: 42rem) {
+    .site-header { margin-bottom: 1.5rem; }
+    .header-row { min-height: 3.75rem; gap: 0.35rem; }
+    .brand { gap: 0.45rem; font-size: 0.98rem; }
+    .brand-mark { width: 1.625rem; height: 1.625rem; }
+    .header-actions { gap: 0; padding-inline-start: 0; border: 0; }
+    .header-actions :global(.header-control) { width: 2.125rem; height: 2.75rem; }
+    .header-actions .menu-toggle { display: inline-grid; }
+
+    nav {
+      position: absolute;
+      inset: calc(100% + 0.35rem) 0 auto;
       display: none;
+      gap: 0.15rem;
+      padding: 0.35rem;
+      border: 1px solid var(--journal-line);
+      border-radius: 0.65rem;
+      background: hsl(var(--background));
     }
+
+    .header-row[data-expanded] nav { display: grid; }
+    .nav-link { min-height: 2.75rem; }
   }
 </style>

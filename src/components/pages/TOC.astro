@@ -13,14 +13,34 @@ interface Props {
 const { headings, class: className, ...props } = Astro.props
 
 const toc = generateToc(headings)
+const isEnglish = Astro.currentLocale === 'en'
 ---
 
 <toc-heading class={className} {...props}>
-  <h2 class='font-semibold'>TABLE OF CONTENTS</h2>
+  <h2 class='font-semibold'>{isEnglish ? 'On this page' : '本文目录'}</h2>
   <ul class='mt-4 text-card-foreground'>
     {toc.map((heading) => <TOCHeading heading={heading} />)}
   </ul>
 </toc-heading>
+
+<style>
+  .reading-toc {
+    display: block;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--journal-line, hsl(var(--border)));
+  }
+
+  .reading-toc h2 {
+    color: var(--journal-accent, hsl(var(--primary)));
+    font-family: var(--editorial-mono, monospace);
+    font-size: 0.8rem;
+  }
+
+  .reading-toc ul {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+  }
+</style>
 
 <script>
   // This script tag is useful only if you want to display the TOC alongside the blog post...

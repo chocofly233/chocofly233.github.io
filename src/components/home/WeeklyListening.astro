@@ -1,0 +1,65 @@
+---
+import { weeklyListening } from '@/utils/weekly-listening'
+
+const isEnglish = Astro.currentLocale === 'en'
+const labels = isEnglish
+  ? {
+      title: 'Top tracks · Past week',
+      updated: 'Updated',
+      empty: 'No tracks appeared on the weekly chart.'
+    }
+  : {
+      title: '近一周播放榜',
+      updated: '更新于',
+      empty: '本周暂无上榜曲目。'
+    }
+
+const { tracks, updatedAt } = await weeklyListening
+const updated = new Intl.DateTimeFormat(isEnglish ? 'en' : 'zh-CN', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Hong_Kong'
+}).format(new Date(updatedAt))
+---
+
+<section class='listening-chart' aria-labelledby='listening-title'>
+  <div class='chart-heading'>
+    <h3 id='listening-title'>{labels.title}</h3>
+  </div>
+
+  {tracks.length === 0 ? <p class='chart-note'>{labels.empty}</p> : (
+    <ol role='list'>
+      {tracks.map(({ title, artist, album, cover }, index) => (
+        <li>
+          <span class='rank' aria-hidden='true'>{String(index + 1).padStart(2, '0')}</span>
+          <img src={cover} width='42' height='42' alt='' loading='lazy' decoding='async' />
+          <div class='track'>
+            <p class='track-title'>{title}</p>
+            <p class='track-credit'>{artist}{album && <span aria-hidden='true'> · </span>}{album}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <p class='chart-note'>{labels.updated} <time datetime={updatedAt}>{updated}</time></p>
+</section>
+
+<style>
+  .listening-chart { margin-top: 1.3rem; }
+  .chart-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; padding-bottom: 0.63rem; }
+  .chart-heading h3 { font-size: 1.04rem; font-weight: 730; }
+  .chart-note { color: var(--journal-muted); font-size: 0.76rem; }
+  ol { border-top: 1px solid var(--journal-line); }
+  li { display: grid; grid-template-columns: 1.45rem auto minmax(0, 1fr); gap: 0.65rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--journal-line); }
+  .rank { color: var(--journal-muted); font: 0.74rem var(--editorial-mono); }
+  img { background: hsl(var(--muted)); border: 1px solid var(--journal-line); border-radius: 0.35rem; object-fit: cover; }
+  .track { min-width: 0; line-height: 1.35; }
+  .track-title { overflow-wrap: anywhere; font-weight: 650; }
+  .track-credit { margin-top: 0.19rem; overflow-wrap: anywhere; color: var(--journal-muted); font-size: 0.78rem; }
+  .chart-note { margin-top: 0.6rem; }
+
+  @media (max-width: 34rem) {
+    li { grid-template-columns: 1.25rem auto minmax(0, 1fr); gap: 0.3rem 0.55rem; }
+  }
+</style>

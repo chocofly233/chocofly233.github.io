@@ -1,5 +1,4 @@
-import { spawn } from 'node:child_process'
-import { dirname, relative } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // Astro
 import type { AstroIntegration, RehypePlugins, RemarkPlugins } from 'astro'
@@ -7,6 +6,7 @@ import type { AstroIntegration, RehypePlugins, RemarkPlugins } from 'astro'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import tailwind from '@astrojs/tailwind'
+import * as pagefind from 'pagefind'
 import rehypeExternalLinks from 'rehype-external-links'
 
 import { remarkAddZoomable, remarkReadingTime } from './plugins/remark-plugins'
@@ -86,22 +86,20 @@ export default function AstroAxiIntegration(opts: UserInputConfig): AstroIntegra
         })
       },
 
-      'astro:build:done': ({ dir }) => {
+      'astro:build:done': async ({ dir, logger }) => {
         if (!opts.integ.pagefind) return
         const targetDir = fileURLToPath(dir)
-        const cwd = dirname(fileURLToPath(import.meta.url))
-        const relativeDir = relative(cwd, targetDir)
-        return new Promise<void>((resolve, reject) => {
-          const pagefind = spawn('pnpm', ['exec', 'pagefind', '--site', relativeDir], {
-            stdio: 'inherit',
-            cwd
-          })
-          pagefind.on('error', reject)
-          pagefind.on('close', (code) => {
-            if (code === 0) resolve()
-            else reject(new Error(`Pagefind exited with code ${code}`))
-          })
-        })
+        try {
+          const { index, errors } = await pagefind.createIndex()
+          if (!index) throw new Error(`Pagefind: ${errors.join('; ')}`)
+          const indexed = await index.addDirectory({ path: targetDir })
+          if (indexed.errors.length) throw new Error(`Pagefind: ${indexed.errors.join('; ')}`)
+          const written = await index.writeFiles({ outputPath: join(targetDir, 'pagefind') })
+          if (written.errors.length) throw new Error(`Pagefind: ${written.errors.join('; ')}`)
+          logger.info(`Pagefind indexed ${indexed.page_count} pages`)
+        } finally {
+          await pagefind.close()
+        }
       }
     }
   }

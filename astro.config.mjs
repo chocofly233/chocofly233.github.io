@@ -48,10 +48,22 @@ export default defineConfig({
   // base: '/docs',
   trailingSlash: 'never',
 
+  redirects: {
+    '/about': '/life',
+    '/zh/about': '/zh/life',
+    '/en': '/',
+    '/en/about': '/life',
+    '/en/archives': '/archives',
+    '/en/blog': '/blog',
+    '/en/collection': '/collection',
+    '/en/search': '/search',
+    '/en/tags': '/tags'
+  },
+
   // Internationalization
   i18n: {
     locales: ['zh', 'en'],
-    defaultLocale: 'zh',
+    defaultLocale: 'en',
     routing: {
       prefixDefaultLocale: false
     }

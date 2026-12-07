@@ -1,0 +1,21 @@
+---
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { integ } from '@/site-config'
+import PFSearch from './PFSearch.astro'
+
+const isEnglish = Astro.currentLocale === 'en'
+const title = isEnglish ? 'Search' : '搜索'
+const description = isEnglish ? 'Search post titles and text.' : '搜索文章标题和正文。'
+---
+
+<PageLayout meta={{ title, description }}>
+  <main class='site-column'>
+    <h1 class='site-page-title'>{title}</h1>
+    {integ.pagefind ? (
+      <>
+        <p class='mt-4 text-muted-foreground'>{description}</p>
+        <PFSearch />
+      </>
+    ) : <p class='mt-4 text-muted-foreground'>{isEnglish ? 'Search is currently unavailable.' : '搜索暂不可用。'}</p>}
+  </main>
+</PageLayout>

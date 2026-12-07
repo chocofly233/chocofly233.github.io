@@ -1,0 +1,49 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { getBlogCollection, getBlogCollectionEn, getUniqueTagsWithCount } from '@/server'
+
+const locale = Astro.currentLocale ?? 'zh'
+const isEnglish = locale === 'en'
+const title = isEnglish ? 'Tags' : '标签'
+const description = isEnglish ? 'Browse blog posts by topic.' : '按主题浏览博客文章。'
+const posts = await (isEnglish ? getBlogCollectionEn() : getBlogCollection())
+const tags = getUniqueTagsWithCount(posts)
+---
+
+<PageLayout meta={{ title, description }}>
+  <main class='site-column'>
+    <h1 class='site-page-title'>{title}</h1>
+    {tags.length > 0 ? (
+      <ul class='tag-list' aria-label={isEnglish ? 'Blog topics' : '博客主题'}>
+        {tags.map(([tag, count]) => (
+          <li>
+            <a class='tag-link' href={getRelativeLocaleUrl(locale, `tags/${encodeURIComponent(tag)}`)}>
+              <span><span class='tag-mark' aria-hidden='true'>#</span>{tag}</span>
+              <span class='tag-count'>{isEnglish ? `${count} ${count === 1 ? 'post' : 'posts'}` : `${count} 篇`}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class='mt-4 text-muted-foreground'>{isEnglish ? 'No topics yet.' : '暂无标签。'}</p>}
+  </main>
+</PageLayout>
+
+<style>
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.65rem; }
+
+  .tag-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--journal-line);
+    border-radius: var(--radius);
+  }
+
+  .tag-link:hover { border-color: var(--journal-accent); color: var(--journal-accent); }
+  .tag-mark { margin-right: 0.3em; color: var(--journal-accent); }
+  .tag-count { color: var(--journal-muted); font-size: 0.8rem; }
+</style>

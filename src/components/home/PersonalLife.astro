@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import WeeklyListening from './WeeklyListening.astro'
+
+const isEnglish = Astro.currentLocale === 'en'
+const labels = isEnglish
+  ? {
+      title: 'Life',
+      hobby: 'Esports enthusiast.',
+      event: 'Overwatch Dorm Heroes',
+      music: 'Music',
+      bassist: 'Retired bassist.',
+      results: [
+        { event: 'Xi’an · Spring 2025', place: 'Champion' },
+        { event: 'Xi’an · Spring 2026', place: 'Runner-up' },
+        { event: 'Tianjin · Fall 2026', place: 'Runner-up' }
+      ]
+    }
+  : {
+      title: '日常',
+      hobby: '电子竞技爱好者。',
+      event: '守望先锋宿舍英雄',
+      music: '音乐',
+      bassist: '退役贝斯手。',
+      results: [
+        { event: '西安站 · 2025 年春', place: '冠军' },
+        { event: '西安站 · 2026 年春', place: '亚军' },
+        { event: '天津站 · 2026 年秋', place: '亚军' }
+      ]
+    }
+---
+
+<BaseLayout meta={{ title: labels.title, description: labels.hobby }} showFooterLinks={false}>
+  <main class='life'>
+    <h1 class='site-page-title'>{labels.title}</h1>
+    <p class='hobby'>{labels.hobby}</p>
+
+    <section id='awards' aria-labelledby='awards-heading'>
+      <h2 class='site-section-title' id='awards-heading'>{labels.event}</h2>
+      <ul>
+        {labels.results.map(({ event, place }) => (
+          <li>
+            <span>{event}</span>
+            <strong>{place}</strong>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class='music' aria-labelledby='music-heading'>
+      <h2 class='site-section-title' id='music-heading'>{labels.music}</h2>
+      <div class='music-copy'>
+        <p class='genres' lang='en'>Indie · Emo · Shoegaze</p>
+        <p>{labels.bassist}</p>
+      </div>
+      <WeeklyListening />
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .life { width: min(100%, 45rem); margin-inline: auto; padding-top: clamp(1.35rem, 4.4vw, 3.5rem); }
+  .hobby { margin-top: 1.05rem; color: var(--journal-muted); font-size: 1.03rem; line-height: 1.8; }
+  #awards, .music { margin-top: clamp(1.75rem, 4.8vw, 2.7rem); padding-top: 1.1rem; border-top: 1px solid var(--journal-line); }
+  #awards { scroll-margin-top: 5.5rem; }
+  ul { margin-top: 0.5rem; }
+  li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4rem 0.85rem; padding-block: 0.75rem; border-bottom: 1px solid var(--journal-line); }
+  li span { color: var(--journal-muted); }
+  li strong { color: var(--journal-accent); font-weight: 700; white-space: nowrap; }
+
+  .music-copy { margin-top: 0.8rem; color: var(--journal-muted); line-height: 1.7; overflow-wrap: anywhere; }
+  .music-copy p + p { margin-top: 0.25rem; }
+  .music-copy .genres { color: hsl(var(--foreground)); font-weight: 650; }
+</style>

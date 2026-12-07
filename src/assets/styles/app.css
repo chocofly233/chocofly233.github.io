@@ -21,6 +21,7 @@
 @font-face {
   font-family: 'Satoshi';
   src: url('/fonts/Satoshi-Variable.ttf');
+  font-weight: 300 900;
   font-style: normal;
   font-display: fallback;
 }
@@ -28,6 +29,7 @@
 @font-face {
   font-family: 'Satoshi';
   src: url('/fonts/Satoshi-VariableItalic.ttf');
+  font-weight: 300 900;
   font-style: italic;
   font-display: fallback;
 }
@@ -41,47 +43,50 @@
 
 @layer base {
   :root {
-    --background: 229 32% 97%;
-    --foreground: 231 27% 15%;
-    --card: 230 42% 99%;
-    --card-foreground: 240 10% 3.9%;
+    --site-sans: Satoshi, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --editorial-serif: var(--site-sans);
+    --editorial-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+    --background: 225 53% 98%;
+    --foreground: 218 44% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: var(--foreground);
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 231 40% 42%;
-    --primary-foreground: 0 0% 92.5%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 231 27% 93%;
-    --muted-foreground: 231 15% 36%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --popover-foreground: var(--foreground);
+    --primary: 231 58% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 226 48% 94%;
+    --secondary-foreground: var(--foreground);
+    --muted: 224 41% 94%;
+    --muted-foreground: 218 18% 37%;
+    --accent: 232 64% 95%;
+    --accent-foreground: var(--foreground);
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
-    --border: 230 24% 87%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.5rem;
+    --border: 222 34% 89%;
+    --input: var(--border);
+    --ring: var(--primary);
+    --radius: 0.55rem;
+    --journal-paper: hsl(var(--card));
+    --journal-muted: hsl(var(--muted-foreground));
+    --journal-line: hsl(var(--border));
+    --journal-accent: hsl(var(--primary));
+    color-scheme: light;
   }
   .dark {
-    --background: 229 23% 11%;
-    --foreground: 0 0% 98%;
-    --card: 229 22% 15%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 230 74% 80%;
-    --primary-foreground: 240 3.7% 15.9%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 229 17% 22%;
-    --muted-foreground: 240 5% 74.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 222 34% 10%;
+    --foreground: 222 36% 92%;
+    --card: 223 30% 14%;
+    --popover: 223 30% 15%;
+    --primary: 229 91% 78%;
+    --primary-foreground: 225 39% 13%;
+    --secondary: 225 27% 20%;
+    --muted: 223 26% 18%;
+    --muted-foreground: 219 19% 72%;
+    --accent: 230 36% 22%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 229 16% 27%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --border: 222 23% 23%;
+    color-scheme: dark;
   }
 }
 
@@ -95,11 +100,13 @@
   }
 
   .site-page-title {
-    @apply break-words text-3xl font-semibold tracking-tight sm:text-4xl;
+    @apply break-words text-4xl font-bold tracking-tight sm:text-5xl;
+    font-family: var(--editorial-serif);
   }
 
   .site-section-title {
     @apply text-lg font-semibold sm:text-xl;
+    font-family: var(--editorial-serif);
   }
 
   .site-text-link {
@@ -114,8 +121,16 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--site-sans);
   }
   a {
     @apply transition-colors hover:text-primary;
+  }
+  :where(a, button, input):focus-visible {
+    outline: 2px solid var(--journal-accent);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
   }
 }

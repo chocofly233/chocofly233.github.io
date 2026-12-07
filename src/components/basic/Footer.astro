@@ -1,93 +1,82 @@
 ---
+import { Icon } from '@/components/user'
+import { profile } from '../../profile'
+import type { Icons } from '@/libs/icons'
 import config from '@/site-config'
 
-import { Icon } from '@/components/user'
+interface Props { showLinks?: boolean }
 
+const { showLinks = true } = Astro.props
+const isEnglish = Astro.currentLocale === 'en'
 const year = new Date().getFullYear()
-const footerConf = config.footer || {}
-
-// Create social links with RSS
-const socialLinks = {
-  ...(footerConf.social || {}),
-  rss: '/rss.xml'
+const { registration, credits, social } = config.footer ?? {}
+const socialLinks: Record<string, string> = {
+  github: `https://github.com/${profile.githubUsername}`,
+  ...social
 }
+const labels: Record<string, string> = { github: 'GitHub' }
 ---
 
+<footer class='site-footer' data-pagefind-ignore>
+  <div class='footer-copy'>
+    <span>© {year} {isEnglish ? config.author_en ?? config.author : config.author}</span>
+    {credits && (
+      <span class='credits'>
+        <a href='https://github.com/withastro/astro'>Astro</a> &amp;
+        <a href='https://github.com/Axi404/Axi-Theme'>Axi Theme</a>
+      </span>
+    )}
+    {registration?.website && (
+      <a
+        id='icp-registration'
+        class='hidden'
+        data-website={registration.website}
+        href={registration.url}
+      >{registration.text}</a>
+    )}
+  </div>
+
+  {showLinks && <div class='footer-links'>
+    {Object.entries(socialLinks).map(([platform, href]) => (
+      <a href={href} aria-label={labels[platform] ?? platform}>
+        <Icon name={platform as keyof typeof Icons} size='0.68rem' /> {labels[platform] ?? platform}
+      </a>
+    ))}
+  </div>}
+</footer>
+
 <script>
-  const icpLink = document.getElementById('icp-registration')
-  if (icpLink) {
-    const website = icpLink.dataset.website
-    if (website) {
-      try {
-        // Try to parse as URL first
-        const targetHostname = new URL(website.includes('://') ? website : `https://${website}`).hostname
-        if (window.location.hostname === targetHostname) {
-          icpLink.classList.remove('hidden')
-        }
-      } catch {
-        // Fallback to direct string comparison
-        if (window.location.hostname === website) {
-          icpLink.classList.remove('hidden')
-        }
-      }
+  const registration = document.getElementById('icp-registration')
+  const website = registration?.dataset.website
+  if (website) {
+    try {
+      const hostname = new URL(website.includes('://') ? website : `https://${website}`).hostname
+      if (window.location.hostname === hostname) registration?.classList.remove('hidden')
+    } catch {
+      if (window.location.hostname === website) registration?.classList.remove('hidden')
     }
   }
 </script>
 
-<footer class='mx-auto mb-5 mt-16'>
-  <div class='border-t border-border pt-5'>
-    <div class='flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0'>
-      <div
-        class='flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col [&_a:hover]:text-primary [&_a]:text-foreground'
-      >
-        {
-          footerConf.registration && footerConf.registration.website && (
-            <a
-              id='icp-registration'
-              class='hidden text-xs'
-              data-website={footerConf.registration.website}
-              style='color:hsl(var(--muted-foreground)/var(--tw-text-opacity,1))'
-              href={footerConf.registration.url}
-              target='_blank'
-            >
-              {footerConf.registration.text}
-            </a>
-          )
-        }
-        <span>
-          © {year}
-          {config.author}
-        </span>
-        {
-          footerConf.credits && (
-            <span class='text-muted-foreground [&_a:hover]:text-primary [&_a]:text-foreground'>
-              <a href='https://github.com/withastro/astro' target='_blank'>
-                Astro
-              </a>
-              &
-              <a href='https://github.com/Axi404/Axi-Theme' target='_blank'>
-                Axi Theme
-              </a>
-              theme powered
-            </span>
-          )
-        }
-      </div>
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 1.25rem;
+    width: var(--site-frame-width);
+    margin: clamp(3rem, 6vw, 5rem) auto 0;
+    padding-block: 1rem 1.35rem;
+    border-top: 1px solid var(--journal-line);
+    color: var(--journal-muted);
+    font-family: var(--site-sans, sans-serif);
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
 
-      {/* Social Brands */}
-      <div class='flex items-center gap-x-4'>
-        {
-          Object.entries(socialLinks).map(([platform, url]) => (
-            <a
-              class='inline-block text-muted-foreground transition-all hover:text-muted-foreground/75'
-              href={url as string}
-              aria-label={platform}
-            >
-              <Icon name={platform as any} />
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-</footer>
+  .footer-copy, .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; }
+  .footer-links a { display: inline-flex; gap: 0.25rem; align-items: center; min-height: 2rem; }
+  .credits { padding-inline-start: 0.85rem; border-inline-start: 1px solid var(--journal-line); }
+  a:hover { color: var(--journal-accent); }
+</style>

@@ -34,7 +34,7 @@ export function setTheme(theme?: string, save = false) {
   document.documentElement.classList.toggle('dark', targetTheme === 'dark')
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', targetTheme === 'dark' ? '#0B0B10' : '#FCFCFD')
+    ?.setAttribute('content', targetTheme === 'dark' ? '#111725' : '#f7f9fd')
 
   return theme
 }

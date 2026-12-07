@@ -2,26 +2,28 @@ interface Profile {
   name: string
   email: string
   githubUsername: string
-  school: string
-  department: string
-  degree: string
-  enrollmentPeriod: string
+  avatarUrl: string
+  focus: string
 }
 
 // Fill these in with the details you want to display publicly.
 export const profile: Profile = {
   name: '',
-  email: '',
+  email: 'chocofly2233@gmail.com',
   githubUsername: 'chocofly233',
-  school: '',
-  department: '',
-  degree: '',
-  enrollmentPeriod: ''
+  avatarUrl: 'https://avatars.githubusercontent.com/u/145920259?v=4&s=256',
+  focus: 'Focused on Embodied AI & RL.'
 }
 
-export const featuredProject = {
-  title: 'IQ-learn-on-Basalt',
-  url: 'https://github.com/chocofly233/IQ-learn-on-Basalt',
-  description: '用 IQ-Learn 完成 MineRL 的 FindCave 任务。',
-  descriptionEn: 'An IQ-Learn implementation for the MineRL FindCave task.'
-}
+export const education = [
+  {
+    logo: '/images/education/xidian.webp',
+    zh: { school: '西安电子科技大学', program: '电子信息工程 · 本科', period: '2022–2026' },
+    en: { school: 'Xidian University', program: 'Electronic Information Engineering · Undergraduate', period: '2022–2026' }
+  },
+  {
+    logo: '/images/education/tianjin.webp',
+    zh: { school: '天津大学', program: '软件工程 · MS', period: '2026–至今' },
+    en: { school: 'Tianjin University', program: 'Software Engineering · MS', period: '2026–Present' }
+  }
+]

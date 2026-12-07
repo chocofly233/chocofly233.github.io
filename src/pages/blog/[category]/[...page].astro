@@ -3,7 +3,7 @@ import type { GetStaticPaths, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
 import { Paginator, PostPreview, CollectionPreview } from '@/components/pages'
-import { getBlogCollection, getUniqueCategories, getCollectionsByCategory, getUniqueTags, sortMDByDate, getPostCollections } from '@/server'
+import { getBlogCollectionEn, getUniqueCategories, getCollectionsByCategory, getUniqueTags, sortMDByDate, getPostCollections } from '@/server'
 import { Button, Icon } from '@/components/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import config from '@/site-config'
@@ -17,25 +17,25 @@ export const getStaticPaths = (async ({ paginate }) => {
     'research': 'Research',
     'journal': 'Month Journal'
   }
-  
+
   const categoryOrder = ['research', 'tech', 'daily', 'journal']
-  
-  const allCollections = await getBlogCollection()
+
+  const allCollections = await getBlogCollectionEn()
   const allUniqueCategories = getUniqueCategories(allCollections)
-  
+
   const uniqueCategories = categoryOrder.filter(cat => allUniqueCategories.includes(cat))
-  
+
   return uniqueCategories.flatMap((category, index) => {
     const collections = sortMDByDate(getCollectionsByCategory(allCollections, category))
     const uniqueTags = getUniqueTags(collections)
     const collectionsCount = collections.length
-    
+
     // Get previous and next categories (circular navigation)
     const prevIndex = index === 0 ? uniqueCategories.length - 1 : index - 1
     const nextIndex = index === uniqueCategories.length - 1 ? 0 : index + 1
     const prevCategory = uniqueCategories[prevIndex]
     const nextCategory = uniqueCategories[nextIndex]
-    
+
     return paginate(collections, {
       params: { category },
       pageSize: config.content?.blogPageSize || 8,
@@ -45,7 +45,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths
 
 interface Props {
-  page: Page<CollectionEntry<'blog'>>
+  page: Page<CollectionEntry<'blogEn'>>
   uniqueTags: string[]
   collectionsCount: number
   category: string
@@ -71,7 +71,7 @@ const meta = {
       <div class='category-nav-wrapper mb-6 mt-6 sm:mt-10'>
         <h1 class='inline-block text-3xl font-medium'>{categoryDisplayName}</h1>
         <div class='category-nav-arrows ml-3 inline-flex gap-1 align-middle'>
-          <a 
+          <a
             href={`/blog/${prevCategory}`}
             class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
             title={`Previous: ${categoryMapProp[prevCategory]}`}
@@ -79,7 +79,7 @@ const meta = {
           >
             <Icon name='up' class='size-5' />
           </a>
-          <a 
+          <a
             href={`/blog/${nextCategory}`}
             class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
             title={`Next: ${categoryMapProp[nextCategory]}`}

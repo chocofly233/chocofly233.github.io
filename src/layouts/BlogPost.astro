@@ -40,19 +40,16 @@ const socialImage = heroImage
     : heroImage.src.src
   : '/images/social-card.webp'
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString()
-const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-text-opacity))'
 ---
 
-<PageLayout
-  meta={{ articleDate, description, ogImage: socialImage, title }}
-  highlightColor={primaryColor}
-  back={Astro.currentLocale === 'en' ? '/en/blog' : '/blog'}
->
-  {!!headings.length && <TOC {headings} slot='sidebar' />}
+<PageLayout meta={{ articleDate, description, ogImage: socialImage, title }}>
+  {!!headings.length && <TOC {headings} class='reading-toc' slot='sidebar' />}
 
   <Hero {data} {remarkPluginFrontmatter} slot='header' />
 
-  <slot />
+  <div class='reading-body'>
+    <slot />
+  </div>
 
   <Fragment slot='bottom'>
     {/* Copyright */}
@@ -67,3 +64,85 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-tex
 </PageLayout>
 
 {integ.mediumZoom.enable && <MediumZoom />}
+
+<style>
+  :global(main:has(> article[data-pagefind-body])) {
+    display: grid;
+    grid-template-columns: minmax(0, 43rem);
+    justify-content: center;
+  }
+
+  :global(main:has(> article[data-pagefind-body]) > #sidebar) {
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  :global(main:has(> article[data-pagefind-body]) + div) {
+    display: block;
+    max-width: 43rem;
+    margin-inline: auto;
+  }
+
+  :global(main:has(> article[data-pagefind-body]) + div > :first-child) {
+    min-width: 0;
+  }
+
+  .reading-body {
+    max-width: 66ch;
+    margin-inline: auto;
+    font-size: clamp(1rem, 1.75vw, 1.0625rem);
+    line-height: 1.78;
+  }
+
+  .reading-body :global(h2),
+  .reading-body :global(h3),
+  .reading-body :global(h4) {
+    color: hsl(var(--foreground));
+    font-family: var(--site-sans, inherit);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .reading-body :global(blockquote) {
+    border-inline-start-color: var(--journal-line, hsl(var(--border)));
+  }
+
+  .reading-body :global(img) {
+    border-radius: 0.3rem;
+  }
+
+  @media (min-width: 48rem) {
+    :global(main:has(> article[data-pagefind-body]):has(toc-heading)) {
+      grid-template-columns: minmax(0, 43rem) minmax(8rem, 10.5rem);
+      column-gap: 1.5rem;
+    }
+
+    :global(main:has(> article[data-pagefind-body]) > #sidebar:not(:has(toc-heading))) {
+      display: none;
+    }
+
+    :global(main:has(> article[data-pagefind-body]) > #sidebar:has(toc-heading)) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    :global(main:has(> article[data-pagefind-body]) > article) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    :global(main:has(> article[data-pagefind-body]):has(toc-heading)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 43rem) minmax(0, 1fr);
+    }
+
+    :global(main:has(> article[data-pagefind-body]):has(toc-heading) > article) {
+      grid-column: 2;
+    }
+
+    :global(main:has(> article[data-pagefind-body]) > #sidebar:has(toc-heading)) {
+      grid-column: 3;
+    }
+  }
+</style>

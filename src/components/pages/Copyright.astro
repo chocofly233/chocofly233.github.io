@@ -2,7 +2,7 @@
 import type { CollectionKey, InferEntrySchema } from 'astro:content'
 import config from '@/site-config'
 
-import { cn, getFormattedDate } from '@/utils'
+import { cn } from '@/utils'
 import { QRCode } from '@/components/advanced'
 import { Icon } from '@/components/user'
 
@@ -17,15 +17,24 @@ const {
 } = Astro.props
 
 const image = typeof heroImage?.src === 'string' ? heroImage?.src : (heroImage?.src?.src ?? '')
+const isEnglish = Astro.currentLocale === 'en'
+const author = isEnglish ? config.author_en || config.author : config.author
+const formatDate = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN', {
+  dateStyle: 'long',
+  timeZone: 'UTC'
+})
 
 const shares = {
   weibo: {
+    label: isEnglish ? 'Weibo' : '微博',
     link: `http://service.weibo.com/share/share.php?url=${Astro.url}&title=${title}&pic=${image}`
   },
   x: {
+    label: 'X',
     link: `https://x.com/intent/tweet?text='${title}'&url='${Astro.url}'&via='${config.author}'`
   },
   bluesky: {
+    label: 'Bluesky',
     link: `https://bsky.app/intent/compose?text=${title}%0A${Astro.url}`
   }
 } as const
@@ -33,33 +42,29 @@ const shares = {
 
 <div
   class={cn(
-    'relative flex flex-col gap-y-2 rounded-xl border px-3 sm:px-4 py-2 sm:py-3',
+    'article-copyright relative flex flex-col gap-y-3 rounded-lg border px-4 py-3 sm:px-5 sm:py-4',
     className
   )}
 >
-  <Icon class='absolute end-4 top-4 size-20 opacity-10' name='copyright' />
-
   {/* title & link */}
   <div class='flex flex-col'>
     <div class='font-medium text-foreground'>{title}</div>
-    <div class='text-sm'>{Astro.url}</div>
+    <div class='break-all text-sm'>{Astro.url}</div>
   </div>
 
   {/* common info */}
   <div class='flex flex-row flex-wrap justify-start gap-x-5 gap-y-1 sm:gap-x-8'>
     <div class='flex gap-x-2 sm:flex-col'>
-      <span>Author</span>
-      <span class='text-sm text-foreground max-sm:place-self-center'>{config.author}</span>
+      <span>{isEnglish ? 'Author' : '作者'}</span>
+      <span class='text-sm text-foreground max-sm:place-self-center'>{author}</span>
     </div>
     {
       publishDate && (
         <div class='flex gap-x-2 sm:min-w-16 sm:flex-col'>
-          <span>Published at</span>
-          <span class='text-sm text-foreground max-sm:place-self-center'>
-            {getFormattedDate(publishDate, {
-              month: 'long'
-            })}
-          </span>
+          <span>{isEnglish ? 'Published' : '发布于'}</span>
+          <time datetime={publishDate.toISOString()} class='text-sm text-foreground max-sm:place-self-center'>
+            {formatDate.format(publishDate)}
+          </time>
         </div>
       )
     }
@@ -71,14 +76,15 @@ const shares = {
     <div class='flex flex-row gap-3'>
       <button
         id='copy-link'
-        aria-label={Astro.currentLocale === 'en' ? 'Copy link' : '复制链接'}
+        aria-label={isEnglish ? 'Copy link' : '复制链接'}
+        data-copied={isEnglish ? 'Link copied!' : '已复制链接'}
         class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
       >
         <Icon class='size-5' name='link' />
       </button>
       <button
         id='get-qrcode'
-        aria-label={Astro.currentLocale === 'en' ? 'Show QR code' : '显示二维码'}
+        aria-label={isEnglish ? 'Show QR code' : '显示二维码'}
         class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
       >
         <Icon class='size-5' name='qrcode' />
@@ -87,6 +93,7 @@ const shares = {
         (config.content?.share || []).map((share: any) => (
           <a
             href={shares[share as keyof typeof shares].link}
+            aria-label={shares[share as keyof typeof shares].label}
             target='_blank'
             id={`share-${share}`}
             class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
@@ -103,6 +110,13 @@ const shares = {
   </div>
 </div>
 
+<style>
+  .article-copyright {
+    border-color: var(--journal-line, hsl(var(--border)));
+    background: var(--journal-paper, hsl(var(--card)));
+  }
+</style>
+
 <script>
   import { showToast } from '@/utils'
 
@@ -111,7 +125,7 @@ const shares = {
   copyLink?.addEventListener('click', () => {
     navigator.clipboard.writeText(window.location.href)
     // Show toast
-    showToast({ message: 'Link copied!' })
+    showToast({ message: copyLink.dataset.copied || 'Link copied!' })
   })
 
   // QRCode

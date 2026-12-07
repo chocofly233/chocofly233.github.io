@@ -1,16 +1,18 @@
 import type { Config, IntegrationUserConfig, ThemeUserConfig } from './types'
 import { profile } from './profile'
 
+const authorName = profile.name || profile.githubUsername
+
 export const theme: ThemeUserConfig = {
   // === Basic configuration ===
   /** Title for your website. Will be used in metadata and as browser tab title. */
-  title: '页边笔记',
+  title: authorName,
   /** Will be used in index page & copyright declaration */
-  author: profile.name || profile.githubUsername,
-  author_en: profile.name || profile.githubUsername,
+  author: authorName,
+  author_en: authorName,
   /** Description metadata for your website. Can be used in page metadata. */
-  description: '阅读笔记、技术随笔与日常记录。',
-  description_en: 'Reading notes, technical writing, and everyday observations.',
+  description: `${authorName} 的个人网站。 ${profile.focus}`,
+  description_en: `${authorName}’s personal site. ${profile.focus}`,
   /** The default favicon for your site which should be a path to an image in the `public/` directory. */
   favicon: '/favicon/favicon.ico',
   /** Specify the default language for this site. */
@@ -45,8 +47,7 @@ export const theme: ThemeUserConfig = {
     menu: [
       { title: '首页', link: '/' },
       { title: '博客', link: '/blog' },
-      { title: '文章归档', link: '/archives' },
-      { title: '标签', link: '/tags' }
+      { title: '日常', link: '/life' }
     ]
   },
 

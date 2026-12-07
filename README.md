@@ -1,6 +1,6 @@
-# 页边笔记
+# chocofly233
 
-基于 [Axi-Theme](https://github.com/Axi404/Axi-Theme) 的 Astro 博客。保留主题的深浅色切换、文章归档、标签、Pagefind 搜索和 RSS。首页展示个人介绍、最新博文和公开项目，并预留学籍、文章和获奖。`/blog` 是博客入口。「页边笔记」是暂定站名，首篇文章是示例。
+基于 [Axi-Theme](https://github.com/Axi404/Axi-Theme) 的 Astro 个人网站。默认使用英文，中文版位于 `/zh`。首页展示关注方向、教育经历、论文、博客和奖项，`/blog` 是博客页面，`/life` 记录电竞和音乐日常。网站支持深浅色切换、文章归档、标签和 Pagefind 搜索。
 
 ## 本地预览
 
@@ -16,8 +16,9 @@ pnpm dev
 ## 更新内容
 
 - 站名、作者名、描述和公开联系方式在 `src/site.config.ts`。
-- 显示名、公开邮箱、学籍和首页项目在 `src/profile.ts`。文章和获奖标题在 `src/components/home/PersonalHome.astro`。
-- 中文文章放在 `src/content/blogs/文章目录/index.md`。英文译文可放在同目录的 `index-en.md`。参考 `hello-blog` 中的示例。
+- 显示名、头像链接、公开邮箱、关注方向和教育经历在 `src/profile.ts`。
+- 日常页的歌曲榜单在构建时读取网易云公开周榜。GitHub Pages 的发布工作流每六小时尝试刷新，接口暂不可用时页面显示随源码保存的快照和对应更新时间。
+- 中文文章放在 `src/content/blogs/文章目录/index.md`。英文译文可放在同目录的 `index-en.md`。
 - favicon 在 `public/favicon/`。默认分享封面在 `public/images/social-card.webp`。
 
 ## 发布到 GitHub Pages
@@ -32,4 +33,6 @@ pnpm dev
 
 本项目修改自 [Axi404/Axi-Theme](https://github.com/Axi404/Axi-Theme)，附有上游的 [Apache-2.0 许可证](LICENSE)。改动涉及首页、站点内容和 GitHub Pages 部署配置。
 
-首页横幅照片由 Daniel R. 拍摄，来自 [Unsplash](https://unsplash.com/photos/mountain-ridges-above-clouds-at-golden-hour-RJngzT0LRJE)，使用 [Unsplash License](https://unsplash.com/license)。
+仓库中的山景照片由 [Daniel R.](https://unsplash.com/photos/mountain-ridges-above-clouds-at-golden-hour-RJngzT0LRJE) 拍摄，使用 [Unsplash License](https://unsplash.com/license)。
+
+校徽素材来自[西安电子科技大学党委宣传网](https://xcb.xidian.edu.cn/info/1008/1094.htm)和[天津大学官网](https://www.tju.edu.cn/tdgk/tdbs.htm)。
