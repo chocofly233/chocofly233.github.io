@@ -8,6 +8,17 @@ const locale = Astro.currentLocale ?? 'zh'
 const isEnglish = locale === 'en'
 const title = isEnglish ? 'Blog' : '博客'
 const description = isEnglish ? 'Reading notes, technical writing, and everyday observations.' : '读书笔记、技术随笔和日常记录。'
+const newPostEditor = 'https://github.com/chocofly233/chocofly233.github.io/new/main/src/content/blogs'
+const postTemplate = [
+  '---',
+  isEnglish ? 'title: "Post title"' : 'title: "文章标题"',
+  isEnglish ? 'description: "A short summary"' : 'description: "一句话简介"',
+  'publishDate: {date}',
+  '---',
+  '',
+  isEnglish ? 'Write your post here.' : '在这里写正文。',
+  ''
+].join('\n')
 const posts = await (isEnglish ? getBlogCollectionEn() : getBlogCollection())
 const latestPosts = [...posts]
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
@@ -23,7 +34,10 @@ const formatDate = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN', {
     <header class='writing-heading' id='content-header'>
       <h1>{title}</h1>
       <p>{description}</p>
-      <nav aria-label={isEnglish ? 'Browse writing' : '浏览文章'} class='writing-nav'>
+      <nav aria-label={isEnglish ? 'Blog actions' : '博客操作'} class='writing-nav'>
+        <a class='write-post' href={newPostEditor} data-post-file={isEnglish ? 'index-en.md' : 'index.md'} data-post-template={postTemplate}>
+          <span aria-hidden='true'>+</span> {isEnglish ? 'Write a post' : '写博客'}
+        </a>
         <a href={getRelativeLocaleUrl(locale, 'archives')}>
           {isEnglish ? 'Archives' : '文章归档'} <span aria-hidden='true'>→</span>
         </a>
@@ -60,6 +74,30 @@ const formatDate = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN', {
   </main>
 </PageLayout>
 
+<script>
+  const writePost = document.querySelector<HTMLAnchorElement>('.write-post')
+
+  if (writePost) {
+    const editor = writePost.href
+    const { postFile, postTemplate } = writePost.dataset
+    if (postFile && postTemplate) {
+      const dateFormat = new Intl.DateTimeFormat('sv-SE', {
+        year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Hong_Kong'
+      })
+      const preparePost = () => {
+        const now = new Date()
+        const date = dateFormat.format(now)
+        const url = new URL(editor)
+        url.searchParams.set('filename', `post-${date}-${now.getTime().toString(36)}/${postFile}`)
+        url.searchParams.set('value', postTemplate.replace('{date}', date))
+        writePost.href = url.href
+      }
+      preparePost()
+      writePost.addEventListener('click', preparePost)
+    }
+  }
+</script>
+
 <style>
   .writing-page {
     width: min(100%, 48rem);
@@ -94,6 +132,7 @@ const formatDate = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN', {
   .writing-nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.2rem 1.4rem;
     margin-top: 0.5rem;
   }
@@ -111,6 +150,17 @@ const formatDate = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN', {
   .writing-nav a:hover {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  .writing-nav .write-post {
+    padding-inline: 0.8rem;
+    border: 1px solid var(--journal-line);
+    border-radius: 0.5rem;
+  }
+
+  .writing-nav .write-post:hover {
+    border-color: var(--journal-accent);
+    text-decoration: none;
   }
 
   .writing-list {
